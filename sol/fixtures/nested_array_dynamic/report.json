@@ -1,0 +1,47 @@
+{
+  "acir_opcodes": 2356,
+  "compile_s": 0.253390106,
+  "contract": "NestedArrayDynamicVerifier",
+  "execute_s": 0.00089907,
+  "linear_rows_eliminated": 4481,
+  "lower_s": 0.521026981,
+  "opcodes": {
+    "assert_zero": {
+      "opcodes": 1091,
+      "rows": 1747
+    },
+    "brillig_call": {
+      "opcodes": 11,
+      "rows": 0
+    },
+    "memory_init": {
+      "opcodes": 20,
+      "rows": 0
+    },
+    "memory_read": {
+      "opcodes": 1015,
+      "rows": 95101
+    },
+    "memory_write": {
+      "opcodes": 198,
+      "rows": 20904
+    },
+    "range32": {
+      "opcodes": 12,
+      "rows": 396
+    },
+    "range64": {
+      "opcodes": 9,
+      "rows": 585
+    }
+  },
+  "package": "nested_array_dynamic",
+  "prove_s": 0.437100824,
+  "public_inputs": 1,
+  "r1cs_constraints": 114252,
+  "r1cs_rows_lowered": 118733,
+  "r1cs_variables": 111777,
+  "setup_s": 1.7215446760000002,
+  "threads": 16,
+  "verify_native_s": 0.002665798
+}

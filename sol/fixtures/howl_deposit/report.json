@@ -1,0 +1,35 @@
+{
+  "acir_opcodes": 11566,
+  "compile_s": 0.784280024,
+  "contract": "DepositVerifier",
+  "execute_s": 0.008695996,
+  "linear_rows_eliminated": 3553,
+  "lower_s": 0.042525152,
+  "opcodes": {
+    "assert_zero": {
+      "opcodes": 9512,
+      "rows": 13355
+    },
+    "brillig_call": {
+      "opcodes": 1542,
+      "rows": 0
+    },
+    "range1": {
+      "opcodes": 511,
+      "rows": 511
+    },
+    "range128": {
+      "opcodes": 1,
+      "rows": 129
+    }
+  },
+  "package": "deposit",
+  "prove_s": 0.231256508,
+  "public_inputs": 12,
+  "r1cs_constraints": 10442,
+  "r1cs_rows_lowered": 13995,
+  "r1cs_variables": 10205,
+  "setup_s": 0.127250448,
+  "threads": 16,
+  "verify_native_s": 0.006058435
+}

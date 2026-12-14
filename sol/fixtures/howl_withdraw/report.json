@@ -1,0 +1,43 @@
+{
+  "acir_opcodes": 53288,
+  "compile_s": 4.179165041,
+  "contract": "WithdrawVerifier",
+  "execute_s": 0.035029462,
+  "linear_rows_eliminated": 15395,
+  "lower_s": 0.280538426,
+  "opcodes": {
+    "assert_zero": {
+      "opcodes": 47043,
+      "rows": 58692
+    },
+    "brillig_call": {
+      "opcodes": 4650,
+      "rows": 0
+    },
+    "range1": {
+      "opcodes": 1584,
+      "rows": 1584
+    },
+    "range128": {
+      "opcodes": 5,
+      "rows": 645
+    },
+    "range191": {
+      "opcodes": 2,
+      "rows": 384
+    },
+    "range64": {
+      "opcodes": 4,
+      "rows": 260
+    }
+  },
+  "package": "withdraw",
+  "prove_s": 0.581794888,
+  "public_inputs": 18,
+  "r1cs_constraints": 46170,
+  "r1cs_rows_lowered": 61565,
+  "r1cs_variables": 45465,
+  "setup_s": 0.406281472,
+  "threads": 16,
+  "verify_native_s": 0.004435829
+}

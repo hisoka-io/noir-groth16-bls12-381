@@ -1,0 +1,47 @@
+{
+  "acir_opcodes": 1367,
+  "compile_s": 0.184676641,
+  "contract": "SmokeVerifier",
+  "execute_s": 0.000608373,
+  "linear_rows_eliminated": 571,
+  "lower_s": 0.004472926,
+  "opcodes": {
+    "assert_zero": {
+      "opcodes": 936,
+      "rows": 998
+    },
+    "brillig_call": {
+      "opcodes": 187,
+      "rows": 0
+    },
+    "memory_init": {
+      "opcodes": 1,
+      "rows": 0
+    },
+    "memory_read": {
+      "opcodes": 1,
+      "rows": 11
+    },
+    "range1": {
+      "opcodes": 88,
+      "rows": 88
+    },
+    "range64": {
+      "opcodes": 2,
+      "rows": 130
+    },
+    "range8": {
+      "opcodes": 152,
+      "rows": 1368
+    }
+  },
+  "package": "smoke",
+  "prove_s": 0.116639431,
+  "public_inputs": 2,
+  "r1cs_constraints": 2024,
+  "r1cs_rows_lowered": 2595,
+  "r1cs_variables": 1871,
+  "setup_s": 0.040332124,
+  "threads": 16,
+  "verify_native_s": 0.003600206
+}

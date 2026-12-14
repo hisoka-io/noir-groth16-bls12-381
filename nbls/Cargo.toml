@@ -1,0 +1,38 @@
+[package]
+name = "nbls"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Noir (compiled over the BLS12-381 scalar field) to R1CS to Groth16 on BLS12-381, with an EIP-2537 verifier"
+publish = false
+
+[dependencies]
+nargo = { path = "../ext/noir/tooling/nargo" }
+nargo_toml = { path = "../ext/noir/tooling/nargo_toml" }
+noirc_driver = { path = "../ext/noir/compiler/noirc_driver", features = ["bls12_381"] }
+noirc_frontend = { path = "../ext/noir/compiler/noirc_frontend", features = ["bls12_381"] }
+noirc_abi = { path = "../ext/noir/tooling/noirc_abi", features = ["bls12_381"] }
+noirc_artifacts = { path = "../ext/noir/tooling/noirc_artifacts" }
+acvm = { path = "../ext/noir/acvm-repo/acvm", default-features = false, features = ["bls12_381"] }
+ark-bls12-381 = { version = "0.6", default-features = false, features = ["curve"] }
+ark-ff = "0.6"
+ark-ec = { version = "0.6", features = ["parallel"] }
+ark-poly = "0.6"
+ark-groth16 = { version = "0.6", default-features = false, features = ["parallel"] }
+ark-relations = "0.6"
+ark-snark = "0.6"
+ark-serialize = "0.6"
+ark-std = { version = "0.6", features = ["parallel", "getrandom"] }
+rand = "0.8"
+serde_json = "1"
+hex = "0.4"
+sha2 = "0.10"
+blake2 = "0.10"
+rayon = { version = "1", optional = true }
+
+[features]
+default = ["parallel"]
+parallel = ["dep:rayon"]
+
+[profile.release]
+debug = false

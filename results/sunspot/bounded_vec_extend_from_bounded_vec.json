@@ -1,0 +1,6 @@
+{"package": "bounded_vec_extend_from_bounded_vec", "prover": "sunspot", "curve": "bn254", "r1cs_constraints": 225733,
+ "compile_s": 1.14, "setup_s": 13.72, "prove_s": [4.61,5,4.99], "prove_median_s": 4.99,
+ "gnark_prover_ms": [862.507225,965.399532,866.001894],
+ "verify_s": 0.02, "prove_max_rss_kb": 456648, "setup_max_rss_kb": 368984,
+ "proof_bytes": 388, "public_witness_bytes": 6156, "vk_bytes": 13264,
+ "pk_bytes": 83942243, "load_1m_after": 42.64, "threads": 16}

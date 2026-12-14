@@ -1,0 +1,6 @@
+[package]
+name = "flag_probe"
+type = "bin"
+authors = [""]
+
+[dependencies]

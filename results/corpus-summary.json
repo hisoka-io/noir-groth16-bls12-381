@@ -1,0 +1,34 @@
+{
+ "corpus": "noir-lang/noir v1.0.0 test_programs/execution_success",
+ "programs": 573,
+ "by_status": {
+  "compile-error": 19,
+  "execute-error": 8,
+  "multi-function": 10,
+  "no-inputs": 1,
+  "pass": 502,
+  "unsupported": 33
+ },
+ "unsupported_by_opcode": {
+  "black box blake3": 7,
+  "MemoryInit with block type CallData(0)": 7,
+  "black box ecdsa_secp256r1": 5,
+  "black box ecdsa_secp256k1": 4,
+  "black box multi_scalar_mul": 3,
+  "black box blake2s": 2,
+  "black box embedded_curve_add": 2,
+  "black box aes128_encrypt": 1,
+  "black box sha256_compression": 1,
+  "black box poseidon2_permutation": 1
+ },
+ "pass": {
+  "mutations": 20850,
+  "acvm_rejects": 14879,
+  "verdicts_agree": 20850,
+  "elimination_agrees": 20850,
+  "acir_opcodes": 32911,
+  "r1cs_rows": 1071686,
+  "largest_r1cs_rows": 267269
+ },
+ "command": "python3 scripts/corpus.py <nbls> ext/noir/test_programs/execution_success runs/corpus.jsonl 50 300"
+}

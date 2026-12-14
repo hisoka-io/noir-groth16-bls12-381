@@ -1,0 +1,9 @@
+[package]
+name = "shared"
+type = "lib"
+authors = ["hisoka-io"]
+license = "Apache-2.0"
+
+[dependencies]
+p2bls = { path = "../lib/p2bls" }
+ed = { path = "../lib/ed" }

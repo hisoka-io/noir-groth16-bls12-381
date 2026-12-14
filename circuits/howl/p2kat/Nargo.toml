@@ -1,0 +1,6 @@
+[package]
+name = "p2kat"
+type = "bin"
+authors = [""]
+[dependencies]
+p2bls = { path = "../lib/p2bls" }

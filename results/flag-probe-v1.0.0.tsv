@@ -1,0 +1,17 @@
+step	rc	command
+acir_field-build-bls	0	cargo +1.89.0 build -p acir_field --features bls12_381 
+acir_field-test-bls	0	cargo +1.89.0 test -p acir_field --features bls12_381 
+acir_field-build-both	101	cargo +1.89.0 build -p acir_field --features bls12_381,bn254 
+brillig-test-bls	101	cargo +1.89.0 test -p brillig --features bls12_381 
+acvm-build-bls	0	cargo +1.89.0 build -p acvm --features bls12_381 
+acvm-test-solver-bls	101	cargo +1.89.0 test -p acvm --features bls12_381 --test solver 
+brillig-test-default	101	cargo +1.89.0 test -p brillig 
+acvm-test-solver-default	0	cargo +1.89.0 test -p acvm --test solver bls12_381_circuit 
+noirc_driver-build-bls	0	cargo +1.89.0 build -p noirc_driver --features bls12_381 
+nargo_cli-build-driver	0	cargo +1.89.0 build -p nargo_cli --features noirc_driver/bls12_381 
+probe-exec-driver	1	<lab>/target-v100/debug/nargo execute --program-dir <repo>/circuits/flag_probe
+probe-modulus-driver	1	<lab>/target-v100/debug/nargo execute --program-dir <repo>/circuits/flag_probe_modulus
+probe-exec-control	0	<nargo 1.0.0 release> execute --program-dir <repo>/circuits/flag_probe
+probe-modulus-control	1	<nargo 1.0.0 release> execute --program-dir <repo>/circuits/flag_probe_modulus
+nargo_cli-build-bls	101	cargo +1.89.0 build -p nargo_cli --features noirc_driver/bls12_381,acvm/bls12_381 
+noirc_driver-build-blsfield	101	cargo +1.89.0 build -p noirc_driver --features bls12_381,acvm/bls12_381 

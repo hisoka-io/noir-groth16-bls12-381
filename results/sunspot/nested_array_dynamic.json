@@ -1,0 +1,6 @@
+{"package": "nested_array_dynamic", "prover": "sunspot", "curve": "bn254", "r1cs_constraints": 151438,
+ "compile_s": 1.2, "setup_s": 17.31, "prove_s": [6.37,6.87,6.02], "prove_median_s": 6.37,
+ "gnark_prover_ms": [1794.123835,1706.39374,1591.870569],
+ "verify_s": 0.04, "prove_max_rss_kb": 376532, "setup_max_rss_kb": 273496,
+ "proof_bytes": 388, "public_witness_bytes": 44, "vk_bytes": 1040,
+ "pk_bytes": 59636193, "load_1m_after": 67.36, "threads": 16}

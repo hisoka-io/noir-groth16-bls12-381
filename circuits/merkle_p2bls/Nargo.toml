@@ -1,0 +1,7 @@
+[package]
+name = "merkle_p2bls"
+type = "bin"
+authors = [""]
+
+[dependencies]
+p2bls = { path = "../howl/lib/p2bls" }

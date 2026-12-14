@@ -1,0 +1,15 @@
+step	rc	command
+acir_field-build-bls	0	cargo +1.98.1 build -p acir_field --features bls12_381 --ignore-rust-version
+acir_field-test-bls	0	cargo +1.98.1 test -p acir_field --features bls12_381 --ignore-rust-version
+acir_field-build-both	101	cargo +1.98.1 build -p acir_field --features bls12_381,bn254 --ignore-rust-version
+brillig-test-bls	101	cargo +stable test -p brillig --features bls12_381 --ignore-rust-version
+acvm-build-bls	0	cargo +stable build -p acvm --features bls12_381 --ignore-rust-version
+acvm-test-solver-bls	101	cargo +stable test -p acvm --features bls12_381 --test solver --ignore-rust-version
+brillig-test-default	101	cargo +stable test -p brillig --ignore-rust-version
+acvm-test-solver-default	0	cargo +stable test -p acvm --test solver bls12_381_circuit --ignore-rust-version
+noirc_driver-build-bls	0	cargo +stable build -p noirc_driver --features bls12_381 --ignore-rust-version
+noirc_driver-build-blsfield	101	cargo +stable build -p noirc_driver --features bls12_381,acvm/bls12_381 --ignore-rust-version
+nargo_cli-build-driver	0	cargo +stable build -p nargo_cli --features noirc_driver/bls12_381 --ignore-rust-version
+probe-exec-driver	1	<lab>/target-master/debug/nargo execute --program-dir <repo>/circuits/flag_probe
+probe-modulus-driver	1	<lab>/target-master/debug/nargo execute --program-dir <repo>/circuits/flag_probe_modulus
+nargo_cli-build-bls	101	cargo +stable build -p nargo_cli --features noirc_driver/bls12_381,acvm/bls12_381 --ignore-rust-version

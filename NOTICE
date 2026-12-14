@@ -1,0 +1,45 @@
+noir-groth16-bls12-381
+Licensed under MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE), except as noted below.
+
+This repository builds on, patches or ports the following work. Each keeps its own licence.
+
+- Noir (noir-lang/noir), MIT OR Apache-2.0, Copyright (c) the Noir contributors.
+  scripts/fetch-noir.sh downloads Noir v1.0.0 (commit 275d3ab1a5c916c6ea73e8d6b943f685f574500c) and
+  patches/noir-v1.0.0-bls12_381.patch modifies 15 of its files so the compiler, standard library and ACVM build
+  over the BLS12-381 scalar field. nbls links Noir's compiler, nargo and ACVM crates.
+  https://github.com/noir-lang/noir
+
+- arkworks (arkworks-rs: algebra, groth16, relations, snark, std, poly), MIT OR Apache-2.0,
+  Copyright (c) the arkworks contributors. nbls uses ark-groth16 for setup, proving and native verification and
+  ark-bls12-381 for the curve. https://github.com/arkworks-rs
+
+- phase2 (ebfull/phase2, Sean Bowe), MIT OR Apache-2.0. The phase-2 ceremony in nbls/src/ceremony.rs ports its
+  contribution, proof-of-knowledge and verification logic and reads Zcash's phase1radix2m files in its format.
+  https://github.com/ebfull/phase2
+
+- EIP-2537 (Ethereum Improvement Proposals), CC0-1.0. The G1MSM discount table and the precompile prices in
+  nbls/src/solidity.rs are taken from the final EIP text. https://eips.ethereum.org/EIPS/eip-2537
+
+- Zcash Powers of Tau (BLS12-381), phase-1 files phase1radix2m{n} published by the Electric Coin Company at
+  https://download.z.cash/downloads/powersoftau/ . scripts/fetch-phase1.sh downloads them by sha256; they are
+  not redistributed here.
+
+- Howl (hisoka-io/darkpool), Apache-2.0. circuits/howl/shared, circuits/howl/withdraw and circuits/howl/deposit are
+  derived from packages/circuits at commit b17ae056530b723506a46d52517793712488f491 by scripts/port-howl.py, and
+  circuits/howl/wbuild runs that library to build witnesses; all four are under Apache-2.0. circuits/howl/PORT.md
+  lists the changes.
+  https://github.com/hisoka-io/darkpool
+
+- Poseidon2 (HorizenLabs/poseidon2), Apache-2.0: round constants and matrix diagonal of the BLS12-381 t = 4 instance in
+  circuits/howl/lib/p2bls. https://github.com/HorizenLabs/poseidon2
+
+- gnark-crypto (Consensys), Apache-2.0: Jubjub curve parameters (ecc/bls12-381/twistededwards) and Bandersnatch
+  curve parameters (ecc/bls12-381/bandersnatch) in circuits/howl/lib/ed and scripts/edcurves.py.
+  https://github.com/Consensys/gnark-crypto
+
+- Noir's test programs (noir-lang/noir, MIT OR Apache-2.0) are run in place from the fetched Noir sources as the
+  differential-test corpus and as six benchmarks; they are not copied into this repository.
+
+- Rust crates linked into the nbls binary are fetched by cargo and keep their own licences; SOURCES.md lists the
+  direct dependencies and summarises the full tree. Three of them, imbl and imbl-sized-chunks (MPL-2.0+) and
+  option-ext (MPL-2.0), come in through Noir's crates; their source is available from crates.io and is not modified.

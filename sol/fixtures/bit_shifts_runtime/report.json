@@ -1,0 +1,83 @@
+{
+  "acir_opcodes": 467,
+  "compile_s": 0.208581989,
+  "contract": "BitShiftsRuntimeVerifier",
+  "execute_s": 0.000328357,
+  "linear_rows_eliminated": 211,
+  "lower_s": 0.00352613,
+  "opcodes": {
+    "assert_zero": {
+      "opcodes": 243,
+      "rows": 291
+    },
+    "brillig_call": {
+      "opcodes": 87,
+      "rows": 0
+    },
+    "range1": {
+      "opcodes": 64,
+      "rows": 64
+    },
+    "range13": {
+      "opcodes": 1,
+      "rows": 14
+    },
+    "range14": {
+      "opcodes": 1,
+      "rows": 15
+    },
+    "range15": {
+      "opcodes": 4,
+      "rows": 64
+    },
+    "range16": {
+      "opcodes": 17,
+      "rows": 289
+    },
+    "range2": {
+      "opcodes": 2,
+      "rows": 6
+    },
+    "range3": {
+      "opcodes": 1,
+      "rows": 4
+    },
+    "range48": {
+      "opcodes": 1,
+      "rows": 49
+    },
+    "range56": {
+      "opcodes": 2,
+      "rows": 114
+    },
+    "range6": {
+      "opcodes": 2,
+      "rows": 14
+    },
+    "range63": {
+      "opcodes": 2,
+      "rows": 128
+    },
+    "range64": {
+      "opcodes": 22,
+      "rows": 1430
+    },
+    "range7": {
+      "opcodes": 3,
+      "rows": 24
+    },
+    "range8": {
+      "opcodes": 15,
+      "rows": 135
+    }
+  },
+  "package": "bit_shifts_runtime",
+  "prove_s": 0.142375119,
+  "public_inputs": 0,
+  "r1cs_constraints": 2430,
+  "r1cs_rows_lowered": 2641,
+  "r1cs_variables": 2350,
+  "setup_s": 0.049389013,
+  "threads": 16,
+  "verify_native_s": 0.003100567
+}

@@ -1,0 +1,14 @@
+no-commit/
+CLAUDE.*
+.claude/
+AGENTS.md
+.env*
+target*/
+node_modules/
+out*/
+cache*/
+runs/
+ext/
+phase1/
+work/
+__pycache__/

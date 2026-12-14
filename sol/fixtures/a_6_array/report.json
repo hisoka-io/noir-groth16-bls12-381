@@ -1,0 +1,35 @@
+{
+  "acir_opcodes": 404,
+  "compile_s": 0.192098789,
+  "contract": "A6ArrayVerifier",
+  "execute_s": 0.000369374,
+  "linear_rows_eliminated": 221,
+  "lower_s": 0.014667837,
+  "opcodes": {
+    "assert_zero": {
+      "opcodes": 199,
+      "rows": 249
+    },
+    "brillig_call": {
+      "opcodes": 79,
+      "rows": 0
+    },
+    "range223": {
+      "opcodes": 54,
+      "rows": 12096
+    },
+    "range32": {
+      "opcodes": 72,
+      "rows": 2376
+    }
+  },
+  "package": "a_6_array",
+  "prove_s": 0.162784803,
+  "public_inputs": 0,
+  "r1cs_constraints": 14500,
+  "r1cs_rows_lowered": 14721,
+  "r1cs_variables": 14383,
+  "setup_s": 0.146142471,
+  "threads": 16,
+  "verify_native_s": 0.002776533
+}

@@ -1,0 +1,51 @@
+{
+  "acir_opcodes": 204,
+  "compile_s": 0.183786638,
+  "contract": "U128TypeVerifier",
+  "execute_s": 0.000216357,
+  "linear_rows_eliminated": 131,
+  "lower_s": 0.005627376,
+  "opcodes": {
+    "and": {
+      "opcodes": 2,
+      "rows": 774
+    },
+    "assert_zero": {
+      "opcodes": 114,
+      "rows": 152
+    },
+    "brillig_call": {
+      "opcodes": 26,
+      "rows": 0
+    },
+    "range1": {
+      "opcodes": 22,
+      "rows": 22
+    },
+    "range127": {
+      "opcodes": 7,
+      "rows": 896
+    },
+    "range128": {
+      "opcodes": 16,
+      "rows": 2064
+    },
+    "range64": {
+      "opcodes": 16,
+      "rows": 1040
+    },
+    "xor": {
+      "opcodes": 1,
+      "rows": 387
+    }
+  },
+  "package": "u128_type",
+  "prove_s": 0.125879725,
+  "public_inputs": 0,
+  "r1cs_constraints": 5204,
+  "r1cs_rows_lowered": 5335,
+  "r1cs_variables": 5158,
+  "setup_s": 0.069458404,
+  "threads": 16,
+  "verify_native_s": 0.00311808
+}

@@ -1,0 +1,43 @@
+{
+  "acir_opcodes": 181,
+  "compile_s": 0.171906577,
+  "contract": "SignedDivisionVerifier",
+  "execute_s": 0.000214142,
+  "linear_rows_eliminated": 74,
+  "lower_s": 0.002599034,
+  "opcodes": {
+    "assert_zero": {
+      "opcodes": 97,
+      "rows": 105
+    },
+    "brillig_call": {
+      "opcodes": 38,
+      "rows": 0
+    },
+    "range1": {
+      "opcodes": 12,
+      "rows": 12
+    },
+    "range223": {
+      "opcodes": 6,
+      "rows": 1344
+    },
+    "range31": {
+      "opcodes": 4,
+      "rows": 128
+    },
+    "range32": {
+      "opcodes": 24,
+      "rows": 792
+    }
+  },
+  "package": "signed_division",
+  "prove_s": 0.117393266,
+  "public_inputs": 0,
+  "r1cs_constraints": 2307,
+  "r1cs_rows_lowered": 2381,
+  "r1cs_variables": 2269,
+  "setup_s": 0.04653983,
+  "threads": 16,
+  "verify_native_s": 0.00326128
+}

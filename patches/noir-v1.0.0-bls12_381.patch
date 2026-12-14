@@ -1,0 +1,318 @@
+diff --git a/compiler/noirc_evaluator/Cargo.toml b/compiler/noirc_evaluator/Cargo.toml
+index 9affc39..4e6ff63 100644
+--- a/compiler/noirc_evaluator/Cargo.toml
++++ b/compiler/noirc_evaluator/Cargo.toml
+@@ -19,6 +19,7 @@ noirc_errors.workspace = true
+ acvm.workspace = true
+ bit-vec.workspace = true
+ bn254_blackbox_solver.workspace = true
++ark-ff.workspace = true
+ rustc-hash.workspace = true
+ rustc-stable-hash = "^0.1.2"
+ iter-extended.workspace = true
+diff --git a/compiler/noirc_evaluator/src/ssa/interpreter/intrinsics.rs b/compiler/noirc_evaluator/src/ssa/interpreter/intrinsics.rs
+index 718ccdd..8cbb543 100644
+--- a/compiler/noirc_evaluator/src/ssa/interpreter/intrinsics.rs
++++ b/compiler/noirc_evaluator/src/ssa/interpreter/intrinsics.rs
+@@ -4,6 +4,12 @@ use acvm::{
+     AcirField, BlackBoxFunctionSolver, BlackBoxResolutionError, FieldElement, acir::BlackBoxFunc,
+ };
+ use bn254_blackbox_solver::derive_generators;
++
++#[cfg(not(feature = "bls12_381"))]
++use bn254_blackbox_solver::Bn254BlackBoxSolver as FieldSolver;
++#[cfg(feature = "bls12_381")]
++use acvm::blackbox_solver::StubbedBlackBoxSolver as FieldSolver;
++
+ use iter_extended::{try_vecmap, vecmap};
+ use noirc_printable_type::{PrintableType, PrintableValueDisplay, decode_printable_value};
+ 
+@@ -196,7 +202,7 @@ impl<W: Write> Interpreter<'_, W> {
+                     let scalars_hi: Vec<_> = scalars.iter().copied().skip(1).step_by(2).collect();
+                     let predicate = self.lookup_bool(args[2], instruction)?;
+ 
+-                    let solver = bn254_blackbox_solver::Bn254BlackBoxSolver;
++                    let solver = FieldSolver;
+                     let result =
+                         solver.multi_scalar_mul(&points, &scalars_lo, &scalars_hi, predicate);
+                     let (x, y) = result.map_err(Self::convert_error)?;
+@@ -217,7 +223,7 @@ impl<W: Write> Interpreter<'_, W> {
+                 BlackBoxFunc::EmbeddedCurveAdd => {
+                     check_argument_count(args, 5, intrinsic)?;
+                     let instruction = "call EmbeddedCurveAdd BlackBox";
+-                    let solver = bn254_blackbox_solver::Bn254BlackBoxSolver;
++                    let solver = FieldSolver;
+                     let lhs_x = self.lookup_field(args[0], instruction)?;
+                     let lhs_y = self.lookup_field(args[1], instruction)?;
+                     let rhs_x = self.lookup_field(args[2], instruction)?;
+@@ -231,7 +237,7 @@ impl<W: Write> Interpreter<'_, W> {
+                     check_argument_count(args, 1, intrinsic)?;
+                     let inputs = self
+                         .lookup_vec_field(args[0], "call Poseidon2Permutation BlackBox (inputs)")?;
+-                    let solver = bn254_blackbox_solver::Bn254BlackBoxSolver;
++                    let solver = FieldSolver;
+                     let result =
+                         solver.poseidon2_permutation(&inputs).map_err(Self::convert_error)?;
+                     let result = Value::array_from_iter(result, NumericType::NativeField)?;
+@@ -290,8 +296,8 @@ impl<W: Write> Interpreter<'_, W> {
+                 let generators = derive_generators(&inputs, n.0, index);
+                 let mut result = Vec::with_capacity(inputs.len());
+                 for generator in &generators {
+-                    let x = FieldElement::from_repr(generator.x);
+-                    let y = FieldElement::from_repr(generator.y);
++                    let x = FieldElement::from_be_bytes_reduce(&ark_ff::BigInteger::to_bytes_be(&ark_ff::PrimeField::into_bigint(generator.x)));
++                    let y = FieldElement::from_be_bytes_reduce(&ark_ff::BigInteger::to_bytes_be(&ark_ff::PrimeField::into_bigint(generator.y)));
+                     result.push(Value::from_constant(x, NumericType::NativeField)?);
+                     result.push(Value::from_constant(y, NumericType::NativeField)?);
+                 }
+diff --git a/compiler/noirc_evaluator/src/ssa/ir/dfg/simplify/call.rs b/compiler/noirc_evaluator/src/ssa/ir/dfg/simplify/call.rs
+index 629a1b8..297ea92 100644
+--- a/compiler/noirc_evaluator/src/ssa/ir/dfg/simplify/call.rs
++++ b/compiler/noirc_evaluator/src/ssa/ir/dfg/simplify/call.rs
+@@ -1025,8 +1025,8 @@ fn simplify_derive_generators(
+                 derive_generators(&domain_separator_bytes, num_generators, starting_index);
+             let mut results = Vec::new();
+             for generator in generators {
+-                let x = FieldElement::from_repr(generator.x);
+-                let y = FieldElement::from_repr(generator.y);
++                let x = FieldElement::from_be_bytes_reduce(&ark_ff::BigInteger::to_bytes_be(&ark_ff::PrimeField::into_bigint(generator.x)));
++                let y = FieldElement::from_be_bytes_reduce(&ark_ff::BigInteger::to_bytes_be(&ark_ff::PrimeField::into_bigint(generator.y)));
+                 results.push(dfg.make_constant(x, NumericType::NativeField));
+                 results.push(dfg.make_constant(y, NumericType::NativeField));
+             }
+diff --git a/compiler/noirc_frontend/src/hir/comptime/interpreter/builtin.rs b/compiler/noirc_frontend/src/hir/comptime/interpreter/builtin.rs
+index 88033d8..98ed32c 100644
+--- a/compiler/noirc_frontend/src/hir/comptime/interpreter/builtin.rs
++++ b/compiler/noirc_frontend/src/hir/comptime/interpreter/builtin.rs
+@@ -3193,6 +3193,16 @@ fn ctstring_append(arguments: Vec<(Value, Location)>, location: Location) -> IRe
+     Ok(Value::CtString(Rc::new(bytes)))
+ }
+ 
++#[cfg(feature = "bls12_381")]
++fn derive_generators(arguments: Vec<(Value, Location)>,
++    _return_type: Type,
++    location: Location,
++) -> IResult<Value> {
++    let _ = &arguments;
++    Err(InterpreterError::Unimplemented { item: "derive_generators at comptime on the bls12_381 field".to_string(), location })
++}
++
++#[cfg(not(feature = "bls12_381"))]
+ fn derive_generators(
+     arguments: Vec<(Value, Location)>,
+     return_type: Type,
+diff --git a/compiler/noirc_frontend/src/hir/comptime/interpreter/foreign.rs b/compiler/noirc_frontend/src/hir/comptime/interpreter/foreign.rs
+index 103b2cb..1f8af63 100644
+--- a/compiler/noirc_frontend/src/hir/comptime/interpreter/foreign.rs
++++ b/compiler/noirc_frontend/src/hir/comptime/interpreter/foreign.rs
+@@ -191,6 +191,16 @@ fn ecdsa_secp256_verify(
+ ///     point2: EmbeddedCurvePoint,
+ /// ) -> [EmbeddedCurvePoint; 1]
+ /// ```
++#[cfg(feature = "bls12_381")]
++fn embedded_curve_add(arguments: Vec<(Value, Location)>,
++    _return_type: Type,
++    location: Location,
++) -> IResult<Value> {
++    let _ = &arguments;
++    Err(InterpreterError::Unimplemented { item: "embedded_curve_add at comptime on the bls12_381 field".to_string(), location })
++}
++
++#[cfg(not(feature = "bls12_381"))]
+ fn embedded_curve_add(
+     arguments: Vec<(Value, Location)>,
+     return_type: Type,
+@@ -221,6 +231,16 @@ fn embedded_curve_add(
+ ///     predicate: bool,
+ /// ) -> [EmbeddedCurvePoint; 1]
+ /// ```
++#[cfg(feature = "bls12_381")]
++fn multi_scalar_mul(arguments: Vec<(Value, Location)>,
++    _return_type: Type,
++    location: Location,
++) -> IResult<Value> {
++    let _ = &arguments;
++    Err(InterpreterError::Unimplemented { item: "multi_scalar_mul at comptime on the bls12_381 field".to_string(), location })
++}
++
++#[cfg(not(feature = "bls12_381"))]
+ fn multi_scalar_mul(
+     arguments: Vec<(Value, Location)>,
+     return_type: Type,
+@@ -264,6 +284,26 @@ fn multi_scalar_mul(
+ }
+ 
+ /// `poseidon2_permutation<let N: u32>(_input: [Field; N], _state_length: u32) -> [Field; N]`
++// Lab build only: the stdlib's comptime derive registry hashes quoted items with Poseidon2. On the bls12_381 field
++// there is no Poseidon2 black box, so comptime gets a deterministic linear mix that is NOT Poseidon2 and is never
++// used in a circuit (constrained code must call a Poseidon2 written in Noir with its own parameters).
++#[cfg(feature = "bls12_381")]
++fn poseidon2_permutation(arguments: Vec<(Value, Location)>, location: Location) -> IResult<Value> {
++    let [input] = check_arguments(arguments, location)?;
++    let (input, typ) = get_array_map(input, get_field)?;
++    let n = input.len();
++    let mut out = Vector::new();
++    for i in 0..n {
++        let mut acc = FieldElement::from((i as u128) + 1);
++        for (j, x) in input.iter().enumerate() {
++            acc += FieldElement::from(((i + j) as u128) * 31 + 7) * *x;
++        }
++        out.push_back(Value::field(acc));
++    }
++    Ok(Value::Array(out, typ))
++}
++
++#[cfg(not(feature = "bls12_381"))]
+ fn poseidon2_permutation(arguments: Vec<(Value, Location)>, location: Location) -> IResult<Value> {
+     let [input] = check_arguments(arguments, location)?;
+ 
+diff --git a/noir_stdlib/src/compat.nr b/noir_stdlib/src/compat.nr
+index 71cdb05..fae6975 100644
+--- a/noir_stdlib/src/compat.nr
++++ b/noir_stdlib/src/compat.nr
+@@ -22,9 +22,12 @@ pub fn is_bn254() -> bool {
+ 
+         let modulus_be_bytes = crate::field::modulus_be_bytes();
+         // We can't do `BN254_MODULUS_BE_BYTES.len()` due to limitations on calling non-comptime functions.
+-        assert_eq(crate::field::modulus_num_bits(), 254);
+-        for i in 0..32 {
+-            eq &= modulus_be_bytes[i] == BN254_MODULUS_BE_BYTES[i];
++        if crate::field::modulus_num_bits() != 254 {
++            eq = false;
++        } else {
++            for i in 0..32 {
++                eq &= modulus_be_bytes[i] == BN254_MODULUS_BE_BYTES[i];
++            }
+         }
+ 
+         eq
+diff --git a/noir_stdlib/src/hash/mod.nr b/noir_stdlib/src/hash/mod.nr
+index f133a43..73de45d 100644
+--- a/noir_stdlib/src/hash/mod.nr
++++ b/noir_stdlib/src/hash/mod.nr
+@@ -313,6 +313,17 @@ pub fn derive_generators<let N: u32, let M: u32>(
+     __derive_generators(domain_separator_bytes, starting_index)
+ }
+ 
++#[field(bls12_381)]
++#[inline_always]
++pub fn derive_generators<let N: u32, let M: u32>(
++    domain_separator_bytes: [u8; M],
++    starting_index: u32,
++) -> [EmbeddedCurvePoint; N] {
++    let _ = (domain_separator_bytes, starting_index);
++    crate::static_assert(false, "Pedersen generators live on Grumpkin, which is embedded only in BN254");
++    [EmbeddedCurvePoint::generator(); N]
++}
++
+ #[builtin(derive_pedersen_generators)]
+ #[field(bn254)]
+ fn __derive_generators<let N: u32, let M: u32>(
+diff --git a/noir_stdlib/src/ops/arith.nr b/noir_stdlib/src/ops/arith.nr
+index 5377386..2a4312c 100644
+--- a/noir_stdlib/src/ops/arith.nr
++++ b/noir_stdlib/src/ops/arith.nr
+@@ -761,7 +761,6 @@ fn split_into_64_bit_limbs(x: u128) -> (u64, u64) {
+     (x_lo, x_hi)
+ }
+ 
+-#[field(bn254)]
+ fn wrapping_mul128_hlp(x: u128, y: u128) -> u128 {
+     let (x_lo, x_hi) = split_into_64_bit_limbs(x);
+     let (y_lo, y_hi) = split_into_64_bit_limbs(y);
+diff --git a/tooling/artifact_cli/src/bin/execute.rs b/tooling/artifact_cli/src/bin/execute.rs
+index a472bea..e8eee01 100644
+--- a/tooling/artifact_cli/src/bin/execute.rs
++++ b/tooling/artifact_cli/src/bin/execute.rs
+@@ -3,7 +3,7 @@
+ use std::path::{Path, PathBuf};
+ 
+ use acvm::compiler::validator::validate_witness;
+-use bn254_blackbox_solver::Bn254BlackBoxSolver;
++use acvm::blackbox_solver::StubbedBlackBoxSolver as Bn254BlackBoxSolver;
+ use clap::{Parser, Subcommand};
+ use color_eyre::eyre;
+ use const_format::formatcp;
+diff --git a/tooling/artifact_cli/src/commands/execute_cmd.rs b/tooling/artifact_cli/src/commands/execute_cmd.rs
+index a9d711a..5265f58 100644
+--- a/tooling/artifact_cli/src/commands/execute_cmd.rs
++++ b/tooling/artifact_cli/src/commands/execute_cmd.rs
+@@ -1,6 +1,6 @@
+ use std::path::{Path, PathBuf};
+ 
+-use bn254_blackbox_solver::Bn254BlackBoxSolver;
++use acvm::blackbox_solver::StubbedBlackBoxSolver as Bn254BlackBoxSolver;
+ use clap::Args;
+ use noirc_artifacts::program::CompiledProgram;
+ 
+diff --git a/tooling/nargo_cli/Cargo.toml b/tooling/nargo_cli/Cargo.toml
+index f305573..3b5833a 100644
+--- a/tooling/nargo_cli/Cargo.toml
++++ b/tooling/nargo_cli/Cargo.toml
+@@ -46,14 +46,14 @@ noir_lsp.workspace = true
+ noir_artifact_cli.workspace = true
+ noir_debugger.workspace = true
+ noirc_evaluator.workspace = true
+-noirc_driver = { workspace = true, features = ["bn254"] }
+-noirc_frontend = { workspace = true, features = ["bn254"] }
++noirc_driver = { workspace = true, features = ["bls12_381"] }
++noirc_frontend = { workspace = true, features = ["bls12_381"] }
+ noirc_abi.workspace = true
+ noirc_errors.workspace = true
+ noirc_artifacts.workspace = true
+ noirc_artifacts_info.workspace = true
+ noir_ast_fuzzer.workspace = true
+-acvm = { workspace = true, features = ["bn254"] }
++acvm = { workspace = true, features = ["bls12_381"] }
+ bn254_blackbox_solver.workspace = true
+ toml.workspace = true
+ serde_json.workspace = true
+diff --git a/tooling/nargo_cli/src/cli/fuzz_cmd.rs b/tooling/nargo_cli/src/cli/fuzz_cmd.rs
+index f99b0ac..24f27cb 100644
+--- a/tooling/nargo_cli/src/cli/fuzz_cmd.rs
++++ b/tooling/nargo_cli/src/cli/fuzz_cmd.rs
+@@ -2,7 +2,7 @@ use std::sync::Arc;
+ use std::{io::Write, path::PathBuf};
+ 
+ use acvm::{BlackBoxFunctionSolver, FieldElement};
+-use bn254_blackbox_solver::Bn254BlackBoxSolver;
++use acvm::blackbox_solver::StubbedBlackBoxSolver as Bn254BlackBoxSolver;
+ use clap::Args;
+ use fm::FileManager;
+ use nargo::{
+diff --git a/tooling/nargo_cli/src/cli/info_cmd.rs b/tooling/nargo_cli/src/cli/info_cmd.rs
+index 46c640a..b04fea2 100644
+--- a/tooling/nargo_cli/src/cli/info_cmd.rs
++++ b/tooling/nargo_cli/src/cli/info_cmd.rs
+@@ -1,4 +1,4 @@
+-use bn254_blackbox_solver::Bn254BlackBoxSolver;
++use acvm::blackbox_solver::StubbedBlackBoxSolver as Bn254BlackBoxSolver;
+ use clap::Args;
+ use nargo::{
+     constants::PROVER_INPUT_FILE, foreign_calls::DefaultForeignCallBuilder, package::Package,
+diff --git a/tooling/nargo_cli/src/cli/lsp_cmd.rs b/tooling/nargo_cli/src/cli/lsp_cmd.rs
+index cd0c467..7a8944e 100644
+--- a/tooling/nargo_cli/src/cli/lsp_cmd.rs
++++ b/tooling/nargo_cli/src/cli/lsp_cmd.rs
+@@ -2,7 +2,7 @@ use async_lsp::{
+     concurrency::ConcurrencyLayer, panic::CatchUnwindLayer, server::LifecycleLayer,
+     tracing::TracingLayer,
+ };
+-use bn254_blackbox_solver::Bn254BlackBoxSolver;
++use acvm::blackbox_solver::StubbedBlackBoxSolver as Bn254BlackBoxSolver;
+ use clap::Args;
+ use noir_lsp::NargoLspService;
+ use tower::ServiceBuilder;
+diff --git a/tooling/nargo_cli/src/cli/test_cmd.rs b/tooling/nargo_cli/src/cli/test_cmd.rs
+index be18e8e..e60713d 100644
+--- a/tooling/nargo_cli/src/cli/test_cmd.rs
++++ b/tooling/nargo_cli/src/cli/test_cmd.rs
+@@ -28,7 +28,7 @@ use std::{
+     time::{Duration, Instant},
+ };
+ 
+-use bn254_blackbox_solver::Bn254BlackBoxSolver;
++use acvm::blackbox_solver::StubbedBlackBoxSolver as Bn254BlackBoxSolver;
+ use clap::Args;
+ use fm::FileManager;
+ use formatters::{

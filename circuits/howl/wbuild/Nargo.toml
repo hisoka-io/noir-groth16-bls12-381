@@ -1,0 +1,8 @@
+[package]
+name = "wbuild"
+type = "bin"
+authors = ["hisoka-io"]
+license = "Apache-2.0"
+
+[dependencies]
+shared = { path = "../shared" }

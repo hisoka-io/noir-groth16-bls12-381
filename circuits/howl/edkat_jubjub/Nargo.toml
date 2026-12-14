@@ -1,0 +1,6 @@
+[package]
+name = "edkat_jubjub"
+type = "bin"
+authors = [""]
+[dependencies]
+ed = { path = "../lib/ed" }

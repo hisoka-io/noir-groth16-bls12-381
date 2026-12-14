@@ -1,0 +1,51 @@
+{
+  "acir_opcodes": 2393,
+  "compile_s": 0.404903418,
+  "contract": "BoundedVecExtendFromBoundedVecVerifier",
+  "execute_s": 0.000822245,
+  "linear_rows_eliminated": 2447,
+  "lower_s": 5.36725347,
+  "opcodes": {
+    "assert_zero": {
+      "opcodes": 1039,
+      "rows": 1295
+    },
+    "brillig_call": {
+      "opcodes": 198,
+      "rows": 0
+    },
+    "memory_init": {
+      "opcodes": 1,
+      "rows": 0
+    },
+    "memory_read": {
+      "opcodes": 320,
+      "rows": 123840
+    },
+    "memory_write": {
+      "opcodes": 128,
+      "rows": 49408
+    },
+    "range1": {
+      "opcodes": 189,
+      "rows": 189
+    },
+    "range32": {
+      "opcodes": 326,
+      "rows": 10758
+    },
+    "range8": {
+      "opcodes": 192,
+      "rows": 1728
+    }
+  },
+  "package": "bounded_vec_extend_from_bounded_vec",
+  "prove_s": 0.970492401,
+  "public_inputs": 192,
+  "r1cs_constraints": 184771,
+  "r1cs_rows_lowered": 187218,
+  "r1cs_variables": 183553,
+  "setup_s": 1.603611673,
+  "threads": 16,
+  "verify_native_s": 0.004225184
+}

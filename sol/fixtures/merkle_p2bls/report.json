@@ -1,0 +1,31 @@
+{
+  "acir_opcodes": 22465,
+  "compile_s": 1.308417754,
+  "contract": "MerkleP2blsVerifier",
+  "execute_s": 0.008819114,
+  "linear_rows_eliminated": 5730,
+  "lower_s": 0.15655131,
+  "opcodes": {
+    "assert_zero": {
+      "opcodes": 22432,
+      "rows": 22690
+    },
+    "brillig_call": {
+      "opcodes": 1,
+      "rows": 0
+    },
+    "range1": {
+      "opcodes": 32,
+      "rows": 32
+    }
+  },
+  "package": "merkle_p2bls",
+  "prove_s": 0.344416515,
+  "public_inputs": 1,
+  "r1cs_constraints": 16992,
+  "r1cs_rows_lowered": 22722,
+  "r1cs_variables": 17026,
+  "setup_s": 0.600174455,
+  "threads": 16,
+  "verify_native_s": 0.002723818
+}
